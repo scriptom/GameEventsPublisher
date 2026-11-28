@@ -4,9 +4,11 @@ var GameEventsConfig Config;
 var class<GameEventsPublisherHelper> Helper;
 var MatchStartTimedTrigger StartMatchTrigger;
 var bool bOvertimeStarted;
+var string PugId; // From the travel URL's ?PugId= option; "" when absent.
 
-function Setup(GameEventsConfig configuration) {
+function Setup(GameEventsConfig configuration, string newPugId) {
     Config = configuration;
+    PugId = newPugId; // not named pugId: UnrealScript is case-insensitive, so it would shadow the member
     Helper = class'GameEventsPublisherHelper';
     StartMatchTrigger = Level.Spawn(class'MatchStartTimedTrigger', Self, 'MatchStart');
 }
@@ -49,6 +51,7 @@ function Publish(Name eventName, int instigatorId) {
 
     LogInternal("GameEventsManager.Publish(eventName="$eventName$")");
     arg = class'GameEventArgs'.static.Create(Level, eventName, instigatorId);
+    arg.PugId = PugId;
     class'GameEventArgs'.static.PrintPlayers(arg);
     // One submitter per event, so a publish can't overwrite one still in flight.
     submitter = Level.Spawn(class'GameEventsPublisherSubmitter');

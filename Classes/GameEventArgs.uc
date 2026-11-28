@@ -15,6 +15,7 @@ var int NumPlayers;
 var int RemainingTime;
 var byte MaxTeams;
 var String Pauser;
+var String PugId;
 // var bool PlayersReady;
 var bool MatchStarted;
 var bool MatchEnded;
@@ -56,6 +57,7 @@ function string ConvertToJson(String teamInfoJson, String playerInfoJson) {
     str = str$",\"NumPlayers\":"$NumPlayers;
     str = str$",\"MaxTeams\":"$MaxTeams;
     str = str$",\"Pauser\":"$helper.static.WrapIntoJsonString(Pauser);
+    str = str$",\"PugId\":"$helper.static.WrapIntoJsonString(PugId);
     // str = str$",\"PlayersReady\":"$helper.static.ConvertIntoJsonBool(PlayersReady);
     str = str$",\"MatchStarted\":"$helper.static.ConvertIntoJsonBool(MatchStarted);
     str = str$",\"MatchEnded\":"$helper.static.ConvertIntoJsonBool(MatchEnded);
@@ -189,6 +191,7 @@ defaultproperties
       RemainingTime=0
       MaxTeams=0
       Pauser=""
+      PugId=""
       MatchStarted=False
       MatchEnded=False
       Teams(0)=None
