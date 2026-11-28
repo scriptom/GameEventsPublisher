@@ -19,14 +19,14 @@ function PostBeginPlay()
   Disable('Tick');
 }
 
-function OpenAndSend(String host, int port, String path, String passwordHeaderName, String password, String data, optional bool debug) {
+function OpenAndSend(String host, int port, String path, String passwordHeaderName, String password, String data, optional bool newDebug) {
   sHost = host;
   iHostPort = port;
   sPath = path;
   sPasswordHeaderName = passwordHeaderName;
   sPassword = password;
   sData = data;
-  Debug = debug;
+  Debug = newDebug;
 
   ResetBuffer();
   Resolve(Host);
