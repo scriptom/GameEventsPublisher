@@ -129,7 +129,11 @@ static function GameEventArgs Create(LevelInfo Level, Name stateName, int instig
     {
         // Log("AllActors[Pawn]: "$p.PlayerReplicationInfo.PlayerName);
         playerInfo = new class'GameEventsPlayerInfo'();
-        if (p.bIsPlayer)
+        // Pawns with bIsPlayer include real spectators (bIsSpectator, Team 255). Players in
+        // PlayerWaiting also have bIsSpectator set, but with bWaitingPlayer (see
+        // TournamentGameReplicationInfo), so they must be kept.
+        if (p.bIsPlayer && p.PlayerReplicationInfo != None
+            && (!p.PlayerReplicationInfo.bIsSpectator || p.PlayerReplicationInfo.bWaitingPlayer))
         {
             playerInfo.Id = p.PlayerReplicationInfo.PlayerID;
             playerInfo.Index = i;
@@ -147,6 +151,9 @@ static function GameEventArgs Create(LevelInfo Level, Name stateName, int instig
             i++;
         }
     }
+    // Players[] is indexed up to NumPlayers elsewhere; GameInfo.NumPlayers still counts
+    // players who switched to spectating, so use the number actually listed.
+    arg.NumPlayers = i;
 
     teamGame = TeamGamePlus(Level.Game);
     arg.MaxTeams = teamGame.MaxTeams;
