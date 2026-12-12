@@ -62,7 +62,8 @@ function PrintHello() {
     Log(" : PugId (from level URL)              = " $ PugId);
     Log(" :============================================================:");
     Log("");
-    Log("++ [GameEventsPublisher] LocalURL=" $ Level.GetLocalURL() $ " PugId=" $ PugId);
+    // Only the parsed id is logged: the level URL can carry other options (game password, admin settings).
+    Log("++ [GameEventsPublisher] PugId=" $ PugId);
 }
 
 defaultproperties

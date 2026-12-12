@@ -107,6 +107,11 @@ state Submitting
     local bool IsError;
     local String ErrorMessage;
 
+    // This state overrides ProcessInput, so the Debug check of the global version must be repeated here.
+    if (Debug) {
+      Log("[Debug]" @ Line, Class.Name);
+    }
+
     // OK
     if (InStr(Line, "200") > 0)
     {
