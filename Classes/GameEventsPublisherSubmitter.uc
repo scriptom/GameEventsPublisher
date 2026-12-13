@@ -19,14 +19,14 @@ function PostBeginPlay()
   Disable('Tick');
 }
 
-function OpenAndSend(String host, int port, String path, String passwordHeaderName, String password, String data, optional bool debug) {
+function OpenAndSend(String host, int port, String path, String passwordHeaderName, String password, String data, optional bool newDebug) {
   sHost = host;
   iHostPort = port;
   sPath = path;
   sPasswordHeaderName = passwordHeaderName;
   sPassword = password;
   sData = data;
-  Debug = debug;
+  Debug = newDebug;
 
   ResetBuffer();
   Resolve(Host);
@@ -106,6 +106,11 @@ state Submitting
   {
     local bool IsError;
     local String ErrorMessage;
+
+    // This state overrides ProcessInput, so the Debug check of the global version must be repeated here.
+    if (Debug) {
+      Log("[Debug]" @ Line, Class.Name);
+    }
 
     // OK
     if (InStr(Line, "200") > 0)
