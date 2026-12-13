@@ -45,7 +45,7 @@ function PreBeginPlay() {
 function PrintHello() {
     Log("");
     Log(" :============================================================:");
-    Log(" :    GameEventsMutator v0.3.2-alpha");
+    Log(" :    GameEventsMutator v0.3.2-alpha PugId-20261213");
     Log(" :");
     Log(" :       ***  SETTINGS  ***");
     Log(" : bEnabled                            = " $ string(Config.bEnabled));

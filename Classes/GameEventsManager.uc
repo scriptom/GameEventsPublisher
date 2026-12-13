@@ -49,7 +49,7 @@ function Publish(Name eventName, int instigatorId) {
     local GameEventArgs arg;
     local GameEventsPublisherSubmitter submitter;
 
-    LogInternal("GameEventsManager.Publish(eventName="$eventName$")");
+    LogInternal("GameEventsManager.Publish(eventName="$eventName$", PugId="$PugId$")");
     arg = class'GameEventArgs'.static.Create(Level, eventName, instigatorId);
     arg.PugId = PugId;
     class'GameEventArgs'.static.PrintPlayers(arg);
