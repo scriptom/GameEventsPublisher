@@ -2,6 +2,8 @@ class GameEventArgs extends Object;
 
 var String Name;
 var int InstigatorId;
+var int CapturedFlagTeam;
+var GameEventsPlayerInfo CaptureScorer;
 var String IP;
 var String GameType;
 var String Map;
@@ -27,6 +29,41 @@ function GameEventsPlayerInfo GetPlayer(int index) {
     return Players[index];
 }
 
+// Capture identity comes from CTFMessage's scorer PRI, not the filtered Players array.
+function SetCaptureScorer(LevelInfo gameLevel, PlayerReplicationInfo scorerPRI, CTFFlag capturedFlag) {
+    local Pawn p;
+    local PlayerPawn scorerPawn;
+
+    CapturedFlagTeam = -1;
+    if (capturedFlag != None)
+        CapturedFlagTeam = capturedFlag.Team;
+
+    if (scorerPRI == None || CapturedFlagTeam < 0 || CapturedFlagTeam > 1
+        || scorerPRI.Team > 1 || scorerPRI.Team == CapturedFlagTeam
+        || scorerPRI.PlayerID < 0 || scorerPRI.PlayerName == "")
+        return;
+
+    CaptureScorer = new class'GameEventsPlayerInfo'();
+    CaptureScorer.Id = scorerPRI.PlayerID;
+    CaptureScorer.Name = scorerPRI.PlayerName;
+    CaptureScorer.Team = scorerPRI.Team;
+
+    // PRI is normally owned by its PlayerPawn. Fall back to exact object identity,
+    // never the array index, name, or a different pawn with a recycled PlayerID.
+    scorerPawn = PlayerPawn(scorerPRI.Owner);
+    if (scorerPawn == None || scorerPawn.PlayerReplicationInfo != scorerPRI) {
+        scorerPawn = None;
+        foreach gameLevel.AllActors(class'Pawn', p) {
+            if (PlayerPawn(p) != None && p.PlayerReplicationInfo == scorerPRI) {
+                scorerPawn = PlayerPawn(p);
+                break;
+            }
+        }
+    }
+    if (scorerPawn != None)
+        CaptureScorer.Password = scorerPawn.Password;
+}
+
 function string ConvertToJson(String teamInfoJson, String playerInfoJson) {
     local class<GameEventsPublisherHelper> helper;
     local string str;
@@ -44,6 +81,17 @@ function string ConvertToJson(String teamInfoJson, String playerInfoJson) {
 
     str = str$"\"Name\":"$helper.static.WrapIntoJsonString(Name);
     str = str$",\"InstigatorId\":"$InstigatorId;
+    if (Name == "FLAGCAPTURE") {
+        str = str$",\"CapturedFlagTeam\":"$CapturedFlagTeam;
+        if (CaptureScorer == None) {
+            str = str$",\"CaptureScorer\":null";
+        } else {
+            str = str$",\"CaptureScorer\": {"$helper.static.CreateJsonPairAsInt("Id", CaptureScorer.Id)
+                $","$helper.static.CreateJsonPairAsString("Name", CaptureScorer.Name)
+                $","$helper.static.CreateJsonPairAsInt("Team", CaptureScorer.Team)
+                $","$helper.static.CreateJsonPairAsString("Password", CaptureScorer.Password)$"}";
+        }
+    }
     str = str$",\"IP\":"$helper.static.WrapIntoJsonString(IP);
     str = str$",\"GameType\":"$helper.static.WrapIntoJsonString(GameType);
     str = str$",\"Map\":"$helper.static.WrapIntoJsonString(Map);
@@ -185,6 +233,8 @@ defaultproperties
 {
       Name=""
       instigatorId=0
+      CapturedFlagTeam=-1
+      CaptureScorer=None
       IP=""
       GameType=""
       Map=""
