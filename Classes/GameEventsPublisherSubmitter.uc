@@ -69,7 +69,11 @@ event Opened()
 
 event Closed()
 {
-  Log("++ [GameEventsPublisher] Lost connection to server.");
+  if (bIsConnected) {
+    Log("++ [GameEventsPublisher] HTTP connection closed after response was accepted.");
+  } else {
+    Log("++ [GameEventsPublisher] HTTP connection closed without confirmed success.");
+  }
   Destroy();
 }
 

@@ -18,7 +18,22 @@ function StartMatch() {
 }
 
 function FlagCapture(PlayerReplicationInfo scorerPRI, CTFFlag flag) {
-    Publish('FlagCapture', scorerPRI.PlayerId);
+    local int captureId;
+
+    captureId = -1;
+    if (scorerPRI == None || flag == None) {
+        LogInternal("FLAGCAPTURE PugId="$PugId$": missing scorer PRI or flag; publishing without scorer");
+    } else {
+        // The flag's team is the team that LOST the flag, not the scoring team.
+        LogInternal("FLAGCAPTURE PugId="$PugId$", Scorer="$scorerPRI.PlayerName$", PlayerID="$scorerPRI.PlayerID$", ScorerTeam="$scorerPRI.Team$", FlagTeam="$flag.Team);
+        if (scorerPRI.Team <= 1 && flag.Team <= 1 && scorerPRI.Team != flag.Team) {
+            captureId = scorerPRI.PlayerID;
+        } else {
+            LogInternal("FLAGCAPTURE PugId="$PugId$": unexpected scorer/flag team; publishing without scorer");
+        }
+    }
+    // Do not substitute the player's array Index or another player's ID.
+    Publish('FlagCapture', captureId, scorerPRI, flag);
 }
 
 // The game can end tied more than once in sudden death, so publish only the first
@@ -45,13 +60,18 @@ function LogInternal(String text) {
     Log("++ [GameEventsPublisher]"@text, 'GameEventsManager');
 }
 
-function Publish(Name eventName, int instigatorId) {
+function Publish(Name eventName, int instigatorId, optional PlayerReplicationInfo capturePRI, optional CTFFlag capturedFlag) {
     local GameEventArgs arg;
     local GameEventsPublisherSubmitter submitter;
 
     LogInternal("GameEventsManager.Publish(eventName="$eventName$", PugId="$PugId$")");
     arg = class'GameEventArgs'.static.Create(Level, eventName, instigatorId);
     arg.PugId = PugId;
+    if (eventName == 'FlagCapture') {
+        arg.SetCaptureScorer(Level, capturePRI, capturedFlag);
+        if (arg.CaptureScorer == None)
+            arg.InstigatorId = -1;
+    }
     class'GameEventArgs'.static.PrintPlayers(arg);
     // One submitter per event, so a publish can't overwrite one still in flight.
     submitter = Level.Spawn(class'GameEventsPublisherSubmitter');
